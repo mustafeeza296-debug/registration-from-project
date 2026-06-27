@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Advanced User Registration and Validation System</title>
+  <meta name="description" content="A production-quality, fully validated user registration form built with HTML5, CSS3, Bootstrap 5, and vanilla JavaScript." />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <!-- Google Fonts: Sora (display), Inter (body), JetBrains Mono (data/checklist) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Decorative animated background blobs (purely visual, ignored by screen readers) -->
+  <div class="bg-decor" aria-hidden="true">
+    <span class="blob blob-1"></span>
+    <span class="blob blob-2"></span>
+    <span class="blob blob-3"></span>
+  </div>
+
+  <header class="site-header">
+    <div class="container-xxl d-flex align-items-center justify-content-between py-3">
+      <div class="brand d-flex align-items-center gap-2">
+        <span class="brand-icon"><i class="bi bi-shield-lock-fill"></i></span>
+        <div class="brand-text">
+          <span class="brand-name">SecureReg</span>
+          <span class="brand-tag d-none d-sm-inline">Internship Registration Portal</span>
+        </div>
+      </div>
+      <button id="themeToggle" class="theme-toggle" type="button" aria-label="Toggle dark mode">
+        <i class="bi bi-moon-stars-fill" id="themeIcon"></i>
+      </button>
+    </div>
+  </header>
+
+  <main class="container-xxl py-4 py-lg-5">
+    <div class="row g-4">
+      <!-- ================= Readiness Sidebar (signature element) ================= -->
+      <aside class="col-12 col-lg-4 order-2 order-lg-1">
+        <div class="glass-card readiness-card sticky-lg-top fade-in-up">
+          <h2 class="card-title-sm"><i class="bi bi-clipboard2-check"></i> Registration Readiness</h2>
+          <p class="text-muted-sm">Complete every field below to unlock submission.</p>
+
+          <div class="ring-wrap">
+            <svg viewBox="0 0 140 140" class="ring-svg">
+              <circle cx="70" cy="70" r="58" class="ring-track"></circle>
+              <circle cx="70" cy="70" r="58" class="ring-fill" id="ringFill"></circle>
+            </svg>
+            <div class="ring-label">
+              <span id="ringPercentText">0%</span>
+              <small>complete</small>
+            </div>
+          </div>
+
+          <ul class="checklist" id="readinessChecklist">
+            <li data-field="fullName"><i class="bi bi-circle"></i> Full Name</li>
+            <li data-field="email"><i class="bi bi-circle"></i> Email Address</li>
+            <li data-field="phone"><i class="bi bi-circle"></i> Phone Number</li>
+            <li data-field="dob"><i class="bi bi-circle"></i> Date of Birth</li>
+            <li data-field="gender"><i class="bi bi-circle"></i> Gender</li>
+            <li data-field="country"><i class="bi bi-circle"></i> Country</li>
+            <li data-field="password"><i class="bi bi-circle"></i> Password</li>
+            <li data-field="confirmPassword"><i class="bi bi-circle"></i> Confirm Password</li>
+            <li data-field="terms"><i class="bi bi-circle"></i> Terms Accepted</li>
+          </ul>
+
+          <div class="tip-box">
+            <i class="bi bi-info-circle"></i>
+            <span>Tip: a long passphrase mixing words, numbers and a symbol is stronger and easier to remember than a short complex one.</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ================= Registration Form ================= -->
+      <section class="col-12 col-lg-8 order-1 order-lg-2">
+        <div class="glass-card form-card fade-in-up">
+          <div class="form-card-header">
+            <h1>Create Your Account</h1>
+            <p>Apply for the internship &amp; stipend program in just a few steps.</p>
+            <div class="top-progress">
+              <div class="progress" role="progressbar" aria-label="Form completion" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                <div class="progress-bar" id="formProgressBar" style="width: 0%"></div>
+              </div>
+              <span id="formProgressText">0% complete</span>
+            </div>
+          </div>
+
+          <form id="registrationForm" novalidate>
+            <!-- Full Name -->
+            <div class="mb-3 field-group">
+              <label for="fullName" class="form-label">Full Name <span class="req">*</span></label>
+              <input
+                type="text"
+                id="fullName"
+                name="fullName"
+                class="form-control"
+                placeholder="e.g. Aanya Sharma"
+                maxlength="50"
+                autocomplete="name"
+              />
+              <div class="d-flex justify-content-between">
+                <div class="invalid-feedback" id="fullNameError"></div>
+                <small class="char-counter" id="fullNameCounter">0/50</small>
+              </div>
+            </div>
+
+            <div class="row">
+              <!-- Email -->
+              <div class="col-12 col-md-6 mb-3 field-group">
+                <label for="email" class="form-label">Email Address <span class="req">*</span></label>
+                <input type="email" id="email" name="email" class="form-control" placeholder="you@example.com" autocomplete="email" />
+                <div class="invalid-feedback" id="emailError"></div>
+              </div>
+
+              <!-- Phone -->
+              <div class="col-12 col-md-6 mb-3 field-group">
+                <label for="phone" class="form-label">Phone Number <span class="req">*</span></label>
+                <input
+                  type="tel"
+                  id="phone"
+                  name="phone"
+                  class="form-control"
+                  placeholder="10-digit mobile number"
+                  maxlength="10"
+                  inputmode="numeric"
+                  autocomplete="tel"
+                />
+                <div class="invalid-feedback" id="phoneError"></div>
+              </div>
+            </div>
+
+            <div class="row">
+              <!-- Date of Birth -->
+              <div class="col-12 col-md-6 mb-3 field-group">
+                <label for="dob" class="form-label">Date of Birth <span class="req">*</span></label>
+                <input type="date" id="dob" name="dob" class="form-control" />
+                <div class="invalid-feedback" id="dobError"></div>
+              </div>
+
+              <!-- Country -->
+              <div class="col-12 col-md-6 mb-3 field-group">
+                <label for="country" class="form-label">Country <span class="req">*</span></label>
+                <select id="country" name="country" class="form-select">
+                  <option value="" selected disabled>Select your country</option>
+                </select>
+                <div class="invalid-feedback" id="countryError"></div>
+              </div>
+            </div>
+
+            <!-- Gender -->
+            <div class="mb-3 field-group">
+              <label class="form-label d-block">Gender <span class="req">*</span></label>
+              <div class="gender-group" id="genderGroup">
+                <input type="radio" class="btn-check" name="gender" id="genderMale" value="male" autocomplete="off" />
+                <label class="btn btn-outline-pill" for="genderMale"><i class="bi bi-gender-male"></i> Male</label>
+
+                <input type="radio" class="btn-check" name="gender" id="genderFemale" value="female" autocomplete="off" />
+                <label class="btn btn-outline-pill" for="genderFemale"><i class="bi bi-gender-female"></i> Female</label>
+
+                <input type="radio" class="btn-check" name="gender" id="genderOther" value="other" autocomplete="off" />
+                <label class="btn btn-outline-pill" for="genderOther"><i class="bi bi-gender-ambiguous"></i> Other</label>
+              </div>
+              <div class="invalid-feedback-block" id="genderError"></div>
+            </div>
+
+            <!-- Password -->
+            <div class="mb-3 field-group">
+              <label for="password" class="form-label">Password <span class="req">*</span></label>
+              <div class="input-group">
+                <input
+                  type="password"
+                  id="password"
+                  name="password"
+                  class="form-control"
+                  placeholder="Create a strong password"
+                  autocomplete="new-password"
+                />
+                <button class="btn btn-toggle-eye" type="button" id="togglePassword" aria-label="Show password">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
+              <div class="invalid-feedback" id="passwordError"></div>
+
+              <div class="strength-meter">
+                <div class="strength-track"><div class="strength-fill" id="strengthFill"></div></div>
+                <span class="strength-label" id="strengthLabel">&nbsp;</span>
+              </div>
+
+              <ul class="req-checklist" id="passwordRequirements">
+                <li data-rule="length"><i class="bi bi-x-circle"></i> Minimum 8 characters</li>
+                <li data-rule="upper"><i class="bi bi-x-circle"></i> One uppercase letter</li>
+                <li data-rule="lower"><i class="bi bi-x-circle"></i> One lowercase letter</li>
+                <li data-rule="digit"><i class="bi bi-x-circle"></i> One number</li>
+                <li data-rule="special"><i class="bi bi-x-circle"></i> One special character</li>
+                <li data-rule="notCommon"><i class="bi bi-x-circle"></i> Not "password" or your name</li>
+              </ul>
+            </div>
+
+            <!-- Confirm Password -->
+            <div class="mb-3 field-group">
+              <label for="confirmPassword" class="form-label">Confirm Password <span class="req">*</span></label>
+              <div class="input-group">
+                <input
+                  type="password"
+                  id="confirmPassword"
+                  name="confirmPassword"
+                  class="form-control"
+                  placeholder="Re-enter your password"
+                  autocomplete="new-password"
+                />
+                <button class="btn btn-toggle-eye" type="button" id="toggleConfirmPassword" aria-label="Show password">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
+              <div class="invalid-feedback" id="confirmPasswordError"></div>
+            </div>
+
+            <!-- Terms -->
+            <div class="mb-4 field-group">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="terms" name="terms" />
+                <label class="form-check-label" for="terms">
+                  I agree to the <strong>Terms &amp; Conditions</strong> and <strong>Privacy Policy</strong>
+                </label>
+              </div>
+              <div class="invalid-feedback-block" id="termsError"></div>
+            </div>
+
+            <button type="submit" class="btn btn-gradient w-100" id="submitBtn">
+              <span id="submitText">Create Account</span>
+              <span class="spinner-border spinner-border-sm d-none ms-2" id="submitSpinner" role="status" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="btn btn-outline-reset w-100 mt-2" id="resetBtn">
+              <i class="bi bi-arrow-counterclockwise"></i> Reset Form
+            </button>
+          </form>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer text-center py-4">
+    <small>Built with HTML5, CSS3, Bootstrap 5 &amp; Vanilla JavaScript — for internship portfolio evaluation.</small>
+  </footer>
+
+  <!-- ================= Success Modal ================= -->
+  <div class="modal fade" id="successModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content glass-card">
+        <div class="modal-body text-center py-4">
+          <svg class="success-check" id="successCheck" viewBox="0 0 100 100">
+            <circle class="check-circle" cx="50" cy="50" r="45" />
+            <path class="check-mark" d="M27 50 L43 66 L75 34" />
+          </svg>
+          <h3 class="mt-3">Registration Successful!</h3>
+          <p class="text-muted-sm">Here's what you submitted:</p>
+          <dl class="row text-start summary-list mt-3" id="summaryList"></dl>
+          <button type="button" class="btn btn-gradient mt-2" data-bs-dismiss="modal">Continue</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap 5 Bundle (includes Popper, needed for Modal) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
